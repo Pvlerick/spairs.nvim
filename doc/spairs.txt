@@ -41,6 +41,10 @@ Default options: >lua
         ["'"] = "'",
         ["`"] = "`",
       },
+      jump_out = {
+        -- When not inside a pair: "end_of_line", "none" or a function
+        fallback = "end_of_line",
+      },
       log_level = "warn",
     }
 <
@@ -51,7 +55,8 @@ Default options: >lua
                                                      *<Plug>(spairs-jump-out)*
 <Plug>(spairs-jump-out)
     Insert mode only. Move the cursor behind the closing character of the
-    pair the cursor is in. Does nothing outside a pair. Not bound by
+    pair the cursor is in. Outside a pair, `jump_out.fallback` applies
+    (default: move to the end of the line). Not bound by
     default: >lua
         vim.keymap.set("i", "<C-l>", "<Plug>(spairs-jump-out)")
 <

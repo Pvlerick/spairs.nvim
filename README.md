@@ -37,6 +37,7 @@ require("spairs").setup()
 ## Usage
 
 Jump behind the closing character of the pair the cursor is in (insert mode only).
+Outside a pair it moves to the end of the line (configurable via `jump_out.fallback`).
 No key is bound by default, pick your own:
 
 ```lua
@@ -57,6 +58,10 @@ require("spairs").setup({
     ['"'] = '"',
     ["'"] = "'",
     ["`"] = "`",
+  },
+  jump_out = {
+    -- When not inside a pair: "end_of_line", "none" or a function
+    fallback = "end_of_line",
   },
   log_level = "warn", -- "trace" | "debug" | "info" | "warn" | "error" | "fatal"
 })

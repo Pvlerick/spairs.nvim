@@ -82,7 +82,17 @@ describe("jump out", function()
     assert.are.same({ line }, vim.api.nvim_buf_get_lines(0, 0, -1, false))
   end)
 
-  it("does not move the cursor when no surrounding pair", function()
+  it("moves the cursor to the end of the line when no surrounding pair", function()
+    local line, expected_col = set_buffer("a X+= b;Y")
+
+    local pos = cursor_after("<Plug>(spairs-jump-out)")
+
+    assert.are.same({ 1, expected_col }, pos)
+    assert.are.same({ line }, vim.api.nvim_buf_get_lines(0, 0, -1, false))
+  end)
+
+  it("does not move the cursor when no surrounding pair and fallback is none", function()
+    spairs.setup({ jump_out = { fallback = "none" } })
     local line, expected_col = set_buffer("a XY+= b;")
 
     local pos = cursor_after("<Plug>(spairs-jump-out)")
@@ -91,7 +101,41 @@ describe("jump out", function()
     assert.are.same({ line }, vim.api.nvim_buf_get_lines(0, 0, -1, false))
   end)
 
-  it("move the cursos to closest pair end in mismatched pairs", function()
+  it("calls the fallback function when no surrounding pair", function()
+    local called = 0
+    spairs.setup({
+      jump_out = {
+        fallback = function()
+          called = called + 1
+        end,
+      },
+    })
+    local line, expected_col = set_buffer("a XY+= b;")
+
+    local pos = cursor_after("<Plug>(spairs-jump-out)")
+
+    assert.are.equal(1, called)
+    assert.are.same({ 1, expected_col }, pos)
+    assert.are.same({ line }, vim.api.nvim_buf_get_lines(0, 0, -1, false))
+  end)
+
+  it("does not call the fallback function inside a pair", function()
+    local called = 0
+    spairs.setup({
+      jump_out = {
+        fallback = function()
+          called = called + 1
+        end,
+      },
+    })
+    set_buffer("hello (woXrld)Y")
+
+    cursor_after("<Plug>(spairs-jump-out)")
+
+    assert.are.equal(0, called)
+  end)
+
+  it("move the cursor to closest pair end in mismatched pairs", function()
     local line, expected_col = set_buffer("this (is a wXeird [ test)Y case]")
 
     local pos = cursor_after("<Plug>(spairs-jump-out)")
@@ -100,7 +144,7 @@ describe("jump out", function()
     assert.are.same({ line }, vim.api.nvim_buf_get_lines(0, 0, -1, false))
   end)
 
-  it("move the cursos to closest pair end in uneven pairs", function()
+  it("move the cursor to closest pair end in uneven pairs", function()
     local line, expected_col = set_buffer("this (is a wXeird ( test)Y case")
 
     local pos = cursor_after("<Plug>(spairs-jump-out)")

@@ -48,13 +48,21 @@ function M.find_closing(line, col)
 end
 
 --- Move the cursor behind the closing character of the enclosing pair.
---- Does nothing when the cursor is not inside a pair.
+--- When the cursor is not inside a pair, applies `jump_out.fallback`.
 function M.jump_out()
   local row, col = unpack(vim.api.nvim_win_get_cursor(0))
   local line = vim.api.nvim_get_current_line()
   local target = M.find_closing(line, col)
   if target then
     vim.api.nvim_win_set_cursor(0, { row, target })
+    return
+  end
+
+  local fallback = config.options.jump_out.fallback
+  if type(fallback) == "function" then
+    fallback()
+  elseif fallback == "end_of_line" then
+    vim.api.nvim_win_set_cursor(0, { row, #line })
   end
 end
 
