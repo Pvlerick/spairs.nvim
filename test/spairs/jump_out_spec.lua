@@ -82,6 +82,17 @@ describe("jump out", function()
     assert.are.same({ line }, vim.api.nvim_buf_get_lines(0, 0, -1, false))
   end)
 
+  it("moves the cursor at the end of the line when called in a row", function()
+    local line, expected_col = set_buffer("(this [is X where] it should) moveY")
+
+    -- All jumps in a single insert session, like pressing the key repeatedly:
+    -- behind ']', behind ')', then the end-of-line fallback.
+    local pos = cursor_after(string.rep("<Plug>(spairs-jump-out)", 3))
+
+    assert.are.same({ 1, expected_col }, pos)
+    assert.are.same({ line }, vim.api.nvim_buf_get_lines(0, 0, -1, false))
+  end)
+
   it("moves the cursor to the end of the line when no surrounding pair", function()
     local line, expected_col = set_buffer("a X+= b;Y")
 
