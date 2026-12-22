@@ -1,2 +1,10 @@
+# local dev environment
 .envrc
+.direnv/
 default.nix
+
+# test dependencies
+.tests/
+
+# generated help tags
+doc/tags

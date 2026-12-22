@@ -1,6 +1,8 @@
 # spairs.nvim
 
-A simple, minmal but effective pairs plugin for Neovim.
+A simple, minimal but effective pairs plugin for Neovim.
+
+> **Status:** early development — not functional yet.
 
 ## Goals
 
@@ -9,3 +11,69 @@ A simple, minmal but effective pairs plugin for Neovim.
 - Sane defaults
 - Jump out of last scope/pairs shortcut
 
+## Requirements
+
+- Neovim >= 0.11
+
+## Installation
+
+[lazy.nvim](https://github.com/folke/lazy.nvim):
+
+```lua
+{
+  "<your-github-user>/spairs.nvim",
+  event = "InsertEnter",
+  opts = {},
+}
+```
+
+Built-in `vim.pack` (Neovim 0.12+):
+
+```lua
+vim.pack.add({ "https://github.com/<your-github-user>/spairs.nvim" })
+require("spairs").setup()
+```
+
+## Configuration
+
+Defaults:
+
+```lua
+require("spairs").setup({
+  enabled = true,
+  pairs = {
+    ["("] = ")",
+    ["["] = "]",
+    ["{"] = "}",
+    ['"'] = '"',
+    ["'"] = "'",
+    ["`"] = "`",
+  },
+  log_level = "warn", -- "trace" | "debug" | "info" | "warn" | "error" | "fatal"
+})
+```
+
+See `:help spairs` and `:checkhealth spairs`.
+
+## Development
+
+```
+lua/spairs/init.lua     public API (setup)
+lua/spairs/config.lua   defaults, option merging & validation
+lua/spairs/log.lua      logger (vlog.nvim)
+lua/spairs/health.lua   :checkhealth spairs
+plugin/spairs.lua       startup file (load guard only)
+doc/spairs.txt          :help spairs
+test/                   plenary.nvim busted specs
+```
+
+```sh
+make test                                   # run all specs (clones plenary into .tests/)
+make test FILE=test/spairs/setup_spec.lua   # run one spec
+make format                                 # format with stylua
+make lint                                   # check formatting
+```
+
+## License
+
+MIT

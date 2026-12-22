@@ -1,0 +1,52 @@
+*spairs.txt*  A simple, minimal but effective pairs plugin for Neovim
+
+==============================================================================
+CONTENTS                                                     *spairs-contents*
+
+  1. Introduction ............................... |spairs-introduction|
+  2. Setup ...................................... |spairs-setup|
+  3. Configuration .............................. |spairs-configuration|
+  4. Health ..................................... |spairs-health|
+
+==============================================================================
+1. INTRODUCTION                                          *spairs-introduction*
+
+spairs.nvim automatically inserts matching closing characters and lets you
+jump out of the current pair.
+
+Requires Neovim >= 0.11.
+
+==============================================================================
+2. SETUP                                                        *spairs-setup*
+
+                                                              *spairs.setup()*
+spairs.setup({opts})
+    Enable the plugin. {opts} is an optional table, see
+    |spairs-configuration|. >lua
+        require("spairs").setup({})
+<
+
+==============================================================================
+3. CONFIGURATION                                        *spairs-configuration*
+
+Default options: >lua
+    {
+      enabled = true,
+      pairs = {
+        ["("] = ")",
+        ["["] = "]",
+        ["{"] = "}",
+        ['"'] = '"',
+        ["'"] = "'",
+        ["`"] = "`",
+      },
+      log_level = "warn",
+    }
+<
+
+==============================================================================
+4. HEALTH                                                      *spairs-health*
+
+Run `:checkhealth spairs` to verify your setup.
+
+ vim:tw=78:ts=8:ft=help:norl:

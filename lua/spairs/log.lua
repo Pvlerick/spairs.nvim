@@ -9,7 +9,7 @@
 -- User configuration section
 local default_config = {
   -- Name of the plugin. Prepended to log messages
-  plugin = 'vlog.nvim',
+  plugin = 'spairs.nvim',
 
   -- Should print the output to neovim while running
   use_console = true,
@@ -21,7 +21,7 @@ local default_config = {
   use_file = false,
 
   -- Any messages above this level will be logged.
-  level = "trace",
+  level = "warn",
 
   -- Level configuration
   modes = {
@@ -57,6 +57,11 @@ log.new = function(config, standalone)
   local levels = {}
   for i, v in ipairs(config.modes) do
     levels[v.name] = i
+  end
+
+  obj.set_level = function(level)
+    assert(levels[level], "invalid log level: " .. tostring(level))
+    config.level = level
   end
 
   local round = function(x, increment)
