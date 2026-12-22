@@ -1,15 +1,24 @@
 local spairs = require("spairs")
 
---- Load `text` into a fresh buffer. The "X" in `text` marks the cursor and is
---- removed; returns the buffer contents and the 0-based column of the marker.
+--- Load `text` into a fresh buffer and put the cursor on the "X" marker.
+--- "X" marks the starting cursor position, "Y" the expected one. Both markers
+--- are removed from the buffer text.
+---@return string line buffer contents, without markers
+---@return integer expected_col 0-based column of Y in `line`
 local function set_buffer(text)
-  local col = assert(text:find("X", 1, true), "text needs an X cursor marker") - 1
-  local line = text:sub(1, col) .. text:sub(col + 2)
+  local x = assert(text:find("X", 1, true), "text needs an X (starting cursor) marker")
+  local y = assert(text:find("Y", 1, true), "text needs a Y (expected cursor) marker")
+
+  -- Remove both markers; the one further right shifts left by one.
+  local first, second = math.min(x, y), math.max(x, y)
+  local line = text:sub(1, first - 1) .. text:sub(first + 1, second - 1) .. text:sub(second + 1)
+  local starting_col = (x < y) and (x - 1) or (x - 2)
+  local expected_col = (y < x) and (y - 1) or (y - 2)
 
   vim.cmd("enew!")
   vim.api.nvim_buf_set_lines(0, 0, -1, false, { line })
-  vim.api.nvim_win_set_cursor(0, { 1, col })
-  return line, col
+  vim.api.nvim_win_set_cursor(0, { 1, starting_col })
+  return line, expected_col
 end
 
 --- Enter insert mode in front of the cursor, run `keys`, record the cursor
@@ -38,11 +47,65 @@ describe("jump out", function()
   end)
 
   it("moves the cursor behind the closing ) of the enclosing pair", function()
-    local line = set_buffer("hello (world)")
+    local line, expected_col = set_buffer("hello (woXrld)Y")
 
     local pos = cursor_after("<Plug>(spairs-jump-out)")
 
-    assert.are.same({ 1, #"hello (world)" }, pos)
+    assert.are.same({ 1, expected_col }, pos)
+    assert.are.same({ line }, vim.api.nvim_buf_get_lines(0, 0, -1, false))
+  end)
+
+  it("moves the cursor behind the closing \" of the enclosing pair", function()
+    local line, expected_col = set_buffer("to you \"tXoo\"Y and out")
+
+    local pos = cursor_after("<Plug>(spairs-jump-out)")
+
+    assert.are.same({ 1, expected_col }, pos)
+    assert.are.same({ line }, vim.api.nvim_buf_get_lines(0, 0, -1, false))
+  end)
+
+  it("moves the cursor behind the closing ] of the enclosing pair", function()
+    local line, expected_col = set_buffer("a[thisX_is_my_index]Y += b;")
+
+    local pos = cursor_after("<Plug>(spairs-jump-out)")
+
+    assert.are.same({ 1, expected_col }, pos)
+    assert.are.same({ line }, vim.api.nvim_buf_get_lines(0, 0, -1, false))
+  end)
+
+  it("moves the cursor behind the closing ' of the enclosing pair", function()
+    local line, expected_col = set_buffer("a['myX_name'Y] += b;")
+
+    local pos = cursor_after("<Plug>(spairs-jump-out)")
+
+    assert.are.same({ 1, expected_col }, pos)
+    assert.are.same({ line }, vim.api.nvim_buf_get_lines(0, 0, -1, false))
+  end)
+
+  it("does not move the cursor when no surrounding pair", function()
+    local line, expected_col = set_buffer("a XY+= b;")
+
+    local pos = cursor_after("<Plug>(spairs-jump-out)")
+
+    assert.are.same({ 1, expected_col }, pos)
+    assert.are.same({ line }, vim.api.nvim_buf_get_lines(0, 0, -1, false))
+  end)
+
+  it("move the cursos to closest pair end in mismatched pairs", function()
+    local line, expected_col = set_buffer("this (is a wXeird [ test)Y case]")
+
+    local pos = cursor_after("<Plug>(spairs-jump-out)")
+
+    assert.are.same({ 1, expected_col }, pos)
+    assert.are.same({ line }, vim.api.nvim_buf_get_lines(0, 0, -1, false))
+  end)
+
+  it("move the cursos to closest pair end in uneven pairs", function()
+    local line, expected_col = set_buffer("this (is a wXeird ( test)Y case")
+
+    local pos = cursor_after("<Plug>(spairs-jump-out)")
+
+    assert.are.same({ 1, expected_col }, pos)
     assert.are.same({ line }, vim.api.nvim_buf_get_lines(0, 0, -1, false))
   end)
 

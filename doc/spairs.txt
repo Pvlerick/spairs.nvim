@@ -6,7 +6,8 @@ CONTENTS                                                     *spairs-contents*
   1. Introduction ............................... |spairs-introduction|
   2. Setup ...................................... |spairs-setup|
   3. Configuration .............................. |spairs-configuration|
-  4. Health ..................................... |spairs-health|
+  4. Mappings ................................... |spairs-mappings|
+  5. Health ..................................... |spairs-health|
 
 ==============================================================================
 1. INTRODUCTION                                          *spairs-introduction*
@@ -45,7 +46,18 @@ Default options: >lua
 <
 
 ==============================================================================
-4. HEALTH                                                      *spairs-health*
+4. MAPPINGS                                                  *spairs-mappings*
+
+                                                     *<Plug>(spairs-jump-out)*
+<Plug>(spairs-jump-out)
+    Insert mode only. Move the cursor behind the closing character of the
+    pair the cursor is in. Does nothing outside a pair. Not bound by
+    default: >lua
+        vim.keymap.set("i", "<C-l>", "<Plug>(spairs-jump-out)")
+<
+
+==============================================================================
+5. HEALTH                                                      *spairs-health*
 
 Run `:checkhealth spairs` to verify your setup.
 

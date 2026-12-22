@@ -34,6 +34,15 @@ vim.pack.add({ "https://github.com/<your-github-user>/spairs.nvim" })
 require("spairs").setup()
 ```
 
+## Usage
+
+Jump behind the closing character of the pair the cursor is in (insert mode only).
+No key is bound by default, pick your own:
+
+```lua
+vim.keymap.set("i", "<C-l>", "<Plug>(spairs-jump-out)")
+```
+
 ## Configuration
 
 Defaults:
